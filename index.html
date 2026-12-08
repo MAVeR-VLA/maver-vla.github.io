@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MAVeR-VLA: Multi-Candidate Speculative Verification, Bounded Repair, and Adaptive Prefix Execution</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --border: #e2e8f0;
+      --text: #1a202c;
+      --muted: #4a5568;
+      --accent: #2b6cb0;
+      --accent-soft: #ebf4ff;
+      --green: #2e8b57;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.65;
+    }
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    header {
+      padding: 48px 0 28px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+    }
+    h1 {
+      font-size: clamp(1.6rem, 3vw, 2.25rem);
+      line-height: 1.25;
+      margin: 0 0 12px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .venue {
+      display: inline-block;
+      font-size: 0.95rem;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .authors {
+      color: var(--muted);
+      font-size: 1rem;
+      margin-bottom: 18px;
+    }
+    .btn-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: #1a202c;
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 600;
+      transition: opacity 0.15s ease;
+    }
+    .btn:hover { opacity: 0.85; }
+    .btn.secondary {
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    section {
+      padding: 38px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    section:last-of-type { border-bottom: none; }
+    h2 {
+      font-size: 1.45rem;
+      margin: 0 0 14px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    h3 {
+      font-size: 1.1rem;
+      margin: 22px 0 8px;
+      font-weight: 600;
+    }
+    p.lead {
+      color: var(--muted);
+      margin-top: 0;
+      font-size: 1.02rem;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin: 22px 0 8px;
+    }
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      text-align: center;
+    }
+    .metric-val {
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1.2;
+    }
+    .metric-lbl {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .video-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 22px;
+    }
+    .video-card video {
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      display: block;
+      background: #ffffff;
+    }
+    .video-cap {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+    .fig-wrap {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin: 16px 0;
+      text-align: center;
+    }
+    .fig-wrap img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+    .fig-cap {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 10px;
+      text-align: left;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 780px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      margin: 12px 0;
+    }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+    }
+    th:first-child, td:first-child { text-align: left; }
+    th {
+      background: var(--surface);
+      font-weight: 600;
+      border-top: 2px solid #1a202c;
+      border-bottom: 1.5px solid #1a202c;
+    }
+    tr.ours td:first-child { font-weight: 700; color: var(--accent); }
+    tr.ours { background: #f4f9ff; }
+    footer {
+      padding: 28px 0 42px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="venue">Double-Anonymous Supplementary Page</div>
+      <h1>MAVeR-VLA: Multi-Candidate Speculative Verification, Bounded Repair, and Adaptive Prefix Execution for Flow-Matching VLAs</h1>
+      <div class="authors">Anonymous Authors</div>
+      <div class="btn-row">
+        <a class="btn" href="#comparisons">Dynamic Robot Videos</a>
+        <a class="btn secondary" href="#method">Method</a>
+        <a class="btn secondary" href="#results">Quantitative Results</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section>
+      <div class="video-card">
+        <video autoplay loop muted playsinline controls preload="metadata">
+          <source src="videos/garlic_2rpm_comparison.mp4" type="video/mp4" />
+        </video>
+        <div class="video-cap">
+          <strong>High-Speed Turntable Pick-and-Place (2.0 rpm, 1x Real-Time):</strong> Aligned immediately before initial gripper opening (<code>t = +0.0 s</code>). Four-step Full Target lags behind the rotating garlic bulb and misses (8.9 s), whereas MAVeR-VLA captures and places it cleanly into the dish (12.1 s).
+        </div>
+      </div>
+
+      <div class="metrics">
+        <div class="metric-card">
+          <div class="metric-val">1.84x</div>
+          <div class="metric-lbl">LIBERO Model-Side Speedup (2,000 ep)</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val">93.10%</div>
+          <div class="metric-lbl">LIBERO Success (Full Target: 93.00%)</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val">85.0%</div>
+          <div class="metric-lbl">Moving-Object ALOHA Success (vs. 70.0%)</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val">1.85x</div>
+          <div class="metric-lbl">Real-Robot Model-Side Speedup</div>
+        </div>
+      </div>
+
+      <h3>Abstract</h3>
+      <p class="lead">
+        Flow-matching vision-language-action (VLA) policies enable continuous robotic manipulation but incur substantial inference latency, limiting responsiveness in dynamic environments. Existing acceleration approaches often trade task performance for speed, while single-draft speculative verification can trigger costly full-target fallbacks. We propose <strong>MAVeR-VLA</strong>, a target-guided speculative inference framework over a frozen VLM backbone and target Action Expert. A shared lightweight decoder generates multiple action candidates, which are evaluated in parallel through batched target verification. We reuse the target reconstruction to make bounded local corrections and determine how many actions to execute before replanning, with immediate full-target fallback when no candidate passes core admission. Experiments across four LIBERO suites demonstrate a 1.84x model-side per-step speedup while maintaining comparable task success. Real-robot experiments further validate the approach on dynamic turntable pick-and-place manipulation, achieving 85.0% moving-object success compared with 70.0% for four-step Full Target, alongside a 1.85x model-side per-step speedup.
+      </p>
+    </section>
+
+    <section id="comparisons">
+      <h2>Dynamic Turntable Comparisons (1x Real-Time)</h2>
+      <p class="lead">
+        All comparison videos are cropped to the workspace, stripped of audio and metadata, and aligned at gripper opening (<code>t = +0.0 s</code>) until final dish placement or failed grasp lift.
+      </p>
+
+      <div class="video-card">
+        <video controls muted playsinline preload="metadata">
+          <source src="videos/corn_2rpm_comparison.mp4" type="video/mp4" />
+        </video>
+        <div class="video-cap">
+          <strong>2.0 rpm &mdash; Corn Cob (1x Real-Time):</strong> Both policies complete the transfer in the illustrated trials, with MAVeR-VLA finishing placement in <strong>11.6 s</strong> versus <strong>14.1 s</strong> for Full Target (H=4).
+        </div>
+      </div>
+
+      <div class="video-card">
+        <video controls muted playsinline preload="metadata">
+          <source src="videos/garlic_075rpm_comparison.mp4" type="video/mp4" />
+        </video>
+        <div class="video-cap">
+          <strong>0.75 rpm &mdash; Garlic Bulb (1x Real-Time):</strong> Low-speed dynamic turntable comparison showing Full Target (H=4) missing the moving bulb (10.0 s) while MAVeR-VLA completes the grasp and placement (15.3 s).
+        </div>
+      </div>
+
+      <h3>Consecutive 2.0 rpm Rollouts (3x Speed)</h3>
+      <div class="video-card">
+        <video controls muted playsinline preload="metadata">
+          <source src="videos/maver_2rpm_multitrial_3x.mp4" type="video/mp4" />
+        </video>
+        <div class="video-cap">
+          <strong>Uncut Multi-Trial Sequence (3x Speed):</strong> Three consecutive 2.0 rpm trials executed by MAVeR-VLA across garlic bulb and corn cob.
+        </div>
+      </div>
+    </section>
+
+    <section id="method">
+      <h2>Method Overview</h2>
+      <div class="fig-wrap">
+        <img src="assets/fig2_framework.png" alt="MAVeR-VLA System Architecture" />
+        <div class="fig-cap">
+          <strong>System Architecture:</strong> The shared Draft Model emits M=3 candidate chunks from cached V&ndash;L features. Surviving candidates are evaluated in a single batched target pass (&tau;=0.8), refined via zero-extra-query bounded residual repair, and filtered by two-stage prefix gating (L &isin; [4, 8]) before anchor-first selection.
+        </div>
+      </div>
+      <div class="fig-wrap">
+        <img src="assets/fig3_repair.png" alt="Adaptive Prefix Verification and Bounded Correction" style="max-width: 620px;" />
+        <div class="fig-cap">
+          <strong>Adaptive Prefix &amp; Bounded Repair:</strong> (a) Core steps 1..4 satisfy d<sub>h</sub> &le; &tau;<sub>r</sub>, while tail steps 5..L are retained under tighter threshold &tau;<sub>tail</sub> until the first failing step. (b) Continuous pose residuals within (&minus;&eta;<sub>h</sub>, &eta;<sub>h</sub>) are clipped by &Delta;<sub>d</sub> whenever |R<sub>h,d</sub>| &gt; &eta;<sub>a</sub>.
+        </div>
+      </div>
+    </section>
+
+    <section id="results">
+      <h2>Quantitative Results</h2>
+      <div class="grid-2">
+        <div class="fig-wrap" style="margin: 0;">
+          <img src="assets/fig4_real_robot_curve.png" alt="Real-Robot Success vs Turntable Speed" />
+          <div class="fig-cap">
+            ALOHA turntable pick-and-place success across 0, 0.75, and 2.0 rpm (20 trials per method&ndash;speed point; 240 trials total; 95% Wilson score intervals).
+          </div>
+        </div>
+        <div>
+          <h3 style="margin-top: 0;">ALOHA Real-Robot Summary (240 Trials)</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Stat.</th>
+                <th>Slow</th>
+                <th>Fast</th>
+                <th>Dyn.</th>
+                <th>ms/step</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Full Target (H=4)</td><td>95.0%</td><td>80.0%</td><td>60.0%</td><td>70.0%</td><td>24.35</td></tr>
+              <tr><td>Full Target (H=8)</td><td>95.0%</td><td>75.0%</td><td>50.0%</td><td>62.5%</td><td>12.26</td></tr>
+              <tr><td>Reduced-NFE=1</td><td>90.0%</td><td>75.0%</td><td>55.0%</td><td>65.0%</td><td>14.54</td></tr>
+              <tr class="ours"><td>MAVeR-VLA (Ours)</td><td>95.0%</td><td>90.0%</td><td>80.0%</td><td>85.0%</td><td>13.18</td></tr>
+            </tbody>
+          </table>
+
+          <h3>LIBERO Benchmark (2,000 Episodes/Method)</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Avg Succ</th>
+                <th>ms/call</th>
+                <th>L&#772;</th>
+                <th>ms/step</th>
+                <th>Speedup</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Full Target (H=4)</td><td>93.00%</td><td>91.37</td><td>4.00</td><td>22.84</td><td>1.00x</td></tr>
+              <tr><td>Draft-Only (M=1)</td><td>83.15%</td><td>40.89</td><td>4.00</td><td>10.22</td><td>2.23x</td></tr>
+              <tr><td>Reduced-NFE=1</td><td>90.80%</td><td>53.75</td><td>4.00</td><td>13.44</td><td>1.70x</td></tr>
+              <tr><td>Full Target (H=8)</td><td>92.25%</td><td>93.30</td><td>8.00</td><td>11.66</td><td>1.96x</td></tr>
+              <tr><td>FLASH-style (M=1)</td><td>92.90%</td><td>97.36</td><td>4.00</td><td>24.34</td><td>0.94x</td></tr>
+              <tr class="ours"><td>MAVeR-VLA (Ours)</td><td>93.10%</td><td>77.13</td><td>6.20</td><td>12.58</td><td>1.84x</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      Anonymous supplementary website prepared for double-anonymous peer review. No visitor analytics or tracking scripts are used.
+    </div>
+  </footer>
+</body>
+</html>
