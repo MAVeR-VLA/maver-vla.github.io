@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MAVeR-VLA: Multi-Candidate Speculative Verification, Bounded Repair, and Adaptive Prefix Execution</title>
+  <title>MAVeR-VLA: Residual-Guided Multi-Candidate Speculative Control for Real-Time Flow-Matching VLAs</title>
   <style>
     :root {
       --bg: #ffffff;
@@ -206,8 +206,7 @@
 <body>
   <header>
     <div class="container">
-      <div class="venue">Double-Anonymous Supplementary Page</div>
-      <h1>MAVeR-VLA: Multi-Candidate Speculative Verification, Bounded Repair, and Adaptive Prefix Execution for Flow-Matching VLAs</h1>
+      <h1>MAVeR-VLA: Residual-Guided Multi-Candidate Speculative Control for Real-Time Flow-Matching VLAs</h1>
       <div class="authors">Anonymous Authors</div>
       <div class="btn-row">
         <a class="btn" href="#comparisons">Dynamic Robot Videos</a>
@@ -224,14 +223,14 @@
           <source src="videos/garlic_2rpm_comparison.mp4" type="video/mp4" />
         </video>
         <div class="video-cap">
-          <strong>High-Speed Turntable Pick-and-Place (2.0 rpm, 1x Real-Time):</strong> Aligned immediately before initial gripper opening (<code>t = +0.0 s</code>). Four-step Full Target lags behind the rotating garlic bulb and misses (8.9 s), whereas MAVeR-VLA captures and places it cleanly into the dish (12.1 s).
+          <strong>High-Speed Turntable Pick-and-Place (2.0 rpm, 1x Real-Time):</strong> Aligned immediately before initial gripper opening. Four-step Full Target lags behind the rotating garlic bulb and misses (8.9 s), whereas MAVeR-VLA captures and places it cleanly into the dish (12.1 s).
         </div>
       </div>
 
       <div class="metrics">
         <div class="metric-card">
           <div class="metric-val">1.84x</div>
-          <div class="metric-lbl">LIBERO Model-Side Speedup (2,000 ep)</div>
+          <div class="metric-lbl">LIBERO Per-Step Speedup (2,000 ep)</div>
         </div>
         <div class="metric-card">
           <div class="metric-val">93.10%</div>
@@ -243,21 +242,18 @@
         </div>
         <div class="metric-card">
           <div class="metric-val">1.85x</div>
-          <div class="metric-lbl">Real-Robot Model-Side Speedup</div>
+          <div class="metric-lbl">Real-Robot Per-Step Speedup</div>
         </div>
       </div>
 
       <h3>Abstract</h3>
       <p class="lead">
-        Flow-matching vision-language-action (VLA) policies enable continuous robotic manipulation but incur substantial inference latency, limiting responsiveness in dynamic environments. Existing acceleration approaches often trade task performance for speed, while single-draft speculative verification can trigger costly full-target fallbacks. We propose <strong>MAVeR-VLA</strong>, a target-guided speculative inference framework over a frozen VLM backbone and target Action Expert. A shared lightweight decoder generates multiple action candidates, which are evaluated in parallel through batched target verification. We reuse the target reconstruction to make bounded local corrections and determine how many actions to execute before replanning, with immediate full-target fallback when no candidate passes core admission. Experiments across four LIBERO suites demonstrate a 1.84x model-side per-step speedup while maintaining comparable task success. Real-robot experiments further validate the approach on dynamic turntable pick-and-place manipulation, achieving 85.0% moving-object success compared with 70.0% for four-step Full Target, alongside a 1.85x model-side per-step speedup.
+        Flow-matching vision-language-action (VLA) models are promising for continuous robotic manipulation but are limited in real-time deployment by iterative inference latency. Single-draft speculative decoding uses a target-model pass only as a binary gate on one proposal, underutilizing GPU parallelism and continuous target-flow information. We propose <strong>MAVeR-VLA</strong>, a target-verified speculative inference framework over a frozen VLM backbone and Action Expert that extracts both breadth and depth from one batched target-flow evaluation: a shared lightweight decoder proposes multiple candidate chunks verified in parallel, and the resulting reconstruction residuals are reused to both refine admissible actions locally and adapt the executed prefix length before replanning, falling back immediately to VLM-cached full-target inference when no proposal passes screening. This unified design enables low-latency, high-frequency replanning without sacrificing reliability. On four LIBERO suites, MAVeR-VLA preserves task success (93.10% vs. 93.00% for four-step Full Target) while lowering average per-step inference latency from 22.84 ms to 12.58 ms (1.84x speedup, up to 2.12x on LIBERO-Object). On real-world dynamic turntable pick-and-place manipulation, it achieves 85.0% moving-object success versus 70.0% for four-step Full Target alongside a 1.85x per-step speedup.
       </p>
     </section>
 
     <section id="comparisons">
       <h2>Dynamic Turntable Comparisons (1x Real-Time)</h2>
-      <p class="lead">
-        All comparison videos are cropped to the workspace, stripped of audio and metadata, and aligned at gripper opening (<code>t = +0.0 s</code>) until final dish placement or failed grasp lift.
-      </p>
 
       <div class="video-card">
         <video controls muted playsinline preload="metadata">
@@ -359,11 +355,5 @@
       </div>
     </section>
   </main>
-
-  <footer>
-    <div class="container">
-      Anonymous supplementary website prepared for double-anonymous peer review. No visitor analytics or tracking scripts are used.
-    </div>
-  </footer>
 </body>
 </html>
